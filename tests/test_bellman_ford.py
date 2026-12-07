@@ -3,6 +3,7 @@
 from fastapi.testclient import TestClient
 
 from backend.algoritmos.bellman_ford import INF, bellman_ford, reconstruir_caminho
+from backend.core.dados import carregar_topologia
 from backend.main import app
 
 cliente = TestClient(app)
@@ -68,10 +69,28 @@ def test_parada_antecipada():
 
 # ---------- endpoints ----------
 
+# Grafo do exemplo do contrato (seção 4.2 do documento), enviado explicitamente
+# para o teste não depender de data/topologia.json.
+ENLACES_CONTRATO = [
+    {"de": "R1", "para": "R2", "custo": 4},
+    {"de": "R1", "para": "R3", "custo": 5},
+    {"de": "R3", "para": "R2", "custo": -2},
+    {"de": "R2", "para": "R4", "custo": 3},
+]
+
+
 def test_endpoint_caminho_contrato():
-    r = cliente.post("/rotas/caminho", json={"origem": "R1", "destino": "R4"})
+    r = cliente.post("/rotas/caminho", json={"origem": "R1", "destino": "R4", "enlaces": ENLACES_CONTRATO})
     assert r.status_code == 200
     assert r.json() == {"caminho": ["R1", "R3", "R2", "R4"], "custo": 6, "ciclo_negativo": None}
+
+
+def test_endpoint_caminho_topologia_padrao():
+    # Na topologia padrão, o enlace preferencial Core 2 -> Datacenter (custo -2) faz a rota
+    # até o Acesso 2 passar pelo datacenter, e não pelo caminho direto Core 2 -> Dist. B.
+    r = cliente.post("/rotas/caminho", json={"origem": "R1", "destino": "R9"})
+    assert r.status_code == 200
+    assert r.json() == {"caminho": ["R1", "R2", "R3", "R6", "R5", "R9"], "custo": 7, "ciclo_negativo": None}
 
 
 def test_endpoint_caminho_com_ciclo_negativo():
@@ -88,12 +107,13 @@ def test_endpoint_caminho_com_ciclo_negativo():
 
 
 def test_endpoint_passos_infinito_vira_null():
+    nos = carregar_topologia()["nos"]
     r = cliente.post("/rotas/passos", json={"origem": "R1"})
     assert r.status_code == 200
     corpo = r.json()
     inicial = corpo["passos"][0]
-    assert inicial["dist"] == {"R1": 0, "R2": None, "R3": None, "R4": None}
-    assert corpo["passos"][-1]["dist"]["R4"] == 6
+    assert inicial["dist"] == {v: (0 if v == "R1" else None) for v in nos}
+    assert corpo["passos"][-1]["dist"]["R9"] == 7
     assert corpo["ciclo_negativo"] is None
 
 

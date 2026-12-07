@@ -10,7 +10,13 @@ window.NetPlanner.registrarAba({
     const topo = ctx.topologia;
     // Cópia local dos enlaces para permitir edição sem tocar na topologia original.
     const enlaces = topo.enlaces.map((e) => ({ id: e.id, de: e.de, para: e.para, custo: e.custo }));
-    const opcoes = topo.nos.map((n) => `<option value="${n}">${n}</option>`).join("");
+    const rotulos = topo.rotulos || {};
+    const opcoes = topo.nos.map((n) => `<option value="${n}">${n}${rotulos[n] ? " — " + rotulos[n] : ""}</option>`).join("");
+
+    // Simulação de ciclo negativo: pega um enlace (de preferência o de custo negativo) e cria
+    // o enlace inverso com custo -(c + 1), formando um ciclo de custo -1.
+    const base = enlaces.find((e) => e.custo < 0) || enlaces[0];
+    const simulado = base ? { id: "sim", de: base.para, para: base.de, custo: -(base.custo + 1) } : null;
 
     container.innerHTML = `
       <h2>Rotas — Bellman-Ford</h2>
@@ -29,7 +35,7 @@ window.NetPlanner.registrarAba({
             <td><input type="number" step="any" data-i="${i}" value="${e.custo}"></td></tr>`).join("")}
           </tbody>
         </table>
-        <button class="secundario" id="bf-ciclo">Simular ciclo negativo (R2 → R3 com custo 1)</button>
+        ${simulado ? `<button class="secundario" id="bf-ciclo">Simular ciclo negativo (${simulado.de} → ${simulado.para} com custo ${simulado.custo})</button>` : ""}
         <button class="secundario" id="bf-restaurar">Restaurar custos</button>
       </details>
       <div class="campo" style="margin-top:10px">
@@ -75,16 +81,16 @@ window.NetPlanner.registrarAba({
       saida.innerHTML = '<p class="dica">Custos restaurados.</p>';
       ctx.limparDestaques();
     });
-    $("#bf-ciclo").addEventListener("click", () => {
-      // Com R3 → R2 = -2, acrescentar R2 → R3 = 1 cria o ciclo R2 → R3 → R2 de custo -1.
+    if (simulado) $("#bf-ciclo").addEventListener("click", () => {
       if (!enlaces.some((e) => e.id === "sim")) {
-        enlaces.push({ id: "sim", de: "R2", para: "R3", custo: 1 });
+        enlaces.push({ ...simulado });
         if (typeof ctx.cy.add === "function") {
-          ctx.cy.add({ data: { id: "sim", source: "R2", target: "R3", custo: 1, label: "1 (sim)" } });
+          ctx.cy.add({ data: { id: "sim", source: simulado.de, target: simulado.para,
+            custo: simulado.custo, label: `${simulado.custo} (sim)` } });
         }
       }
-      saida.innerHTML = '<p class="dica">Enlace simulado R2 → R3 (custo 1) adicionado só nesta aba. ' +
-        'Agora clique em "Calcular caminho".</p>';
+      saida.innerHTML = `<p class="dica">Enlace simulado ${simulado.de} → ${simulado.para} (custo ${simulado.custo}) ` +
+        'adicionado só nesta aba. Agora clique em "Calcular caminho".</p>';
     });
 
     // Converte uma sequência de nós em ids de enlaces (escolhe o de menor custo se houver paralelos).

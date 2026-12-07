@@ -51,7 +51,15 @@
   // ---------- grafo ----------
   function criarGrafo(topologia) {
     const elementos = [];
-    topologia.nos.forEach((n) => elementos.push({ data: { id: n, label: n } }));
+    // Campos opcionais da topologia: "rotulos" (nome exibido sob o id) e "posicoes" (layout fixo).
+    const rotulos = topologia.rotulos || {};
+    const posicoes = topologia.posicoes || {};
+    topologia.nos.forEach((n) => {
+      const el = { data: { id: n, label: rotulos[n] ? `${n}\n${rotulos[n]}` : n } };
+      if (posicoes[n]) el.position = { x: posicoes[n].x, y: posicoes[n].y };
+      elementos.push(el);
+    });
+    const temPosicoes = topologia.nos.every((n) => posicoes[n]);
     topologia.enlaces.forEach((e) =>
       elementos.push({
         data: { id: e.id, source: e.de, target: e.para, custo: e.custo, label: `${e.custo} (${e.id})` },
@@ -61,7 +69,10 @@
     return cytoscape({
       container: document.getElementById("grafo"),
       elements: elementos,
-      layout: { name: "circle", padding: 40 },
+      // Posições do JSON quando existirem; senão círculo (redes pequenas) ou layout automático.
+      layout: temPosicoes
+        ? { name: "preset", padding: 40 }
+        : { name: topologia.nos.length <= 6 ? "circle" : "cose", padding: 40, animate: false },
       wheelSensitivity: 0.2,
       style: [
         {
@@ -69,7 +80,8 @@
           style: {
             "background-color": "#2b6cb0", label: "data(label)", color: "#fff",
             "text-valign": "center", "text-halign": "center", "font-weight": "bold",
-            width: 46, height: 46, "border-width": 3, "border-color": "#1a365d",
+            "text-wrap": "wrap", "font-size": 11, shape: "round-rectangle",
+            width: 78, height: 42, "border-width": 3, "border-color": "#1a365d",
           },
         },
         {
@@ -77,7 +89,7 @@
           style: {
             width: 3, "line-color": "#a0aec0", "target-arrow-color": "#a0aec0",
             "target-arrow-shape": "triangle", "curve-style": "bezier",
-            label: "data(label)", "font-size": 12, "text-background-color": "#fff",
+            label: "data(label)", "font-size": 12, "text-rotation": "autorotate", "text-background-color": "#fff",
             "text-background-opacity": 1, "text-background-padding": 2,
           },
         },
