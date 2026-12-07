@@ -1,0 +1,80 @@
+/* NetPlanner — estilos globais (Fase 0). */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #1a202c;
+  background: #f7fafc;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  background: #1a365d;
+  color: #fff;
+  padding: 10px 20px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+header h1 { margin: 0; font-size: 1.4rem; }
+.subtitulo { opacity: .8; font-size: .9rem; }
+
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 40%);
+  min-height: 0;
+}
+
+#grafo-area { position: relative; border-right: 1px solid #e2e8f0; background: #fff; }
+#grafo { position: absolute; inset: 0; }
+#legenda {
+  position: absolute; left: 10px; bottom: 10px; font-size: .8rem;
+  background: rgba(255, 255, 255, .9); padding: 4px 8px; border-radius: 4px; color: #4a5568;
+}
+
+#painel { display: flex; flex-direction: column; min-height: 0; }
+
+#abas { display: flex; flex-wrap: wrap; gap: 2px; padding: 8px 8px 0; background: #edf2f7; }
+#abas button {
+  border: 1px solid #cbd5e0; border-bottom: none; background: #e2e8f0;
+  padding: 8px 12px; cursor: pointer; border-radius: 6px 6px 0 0; font-size: .9rem;
+}
+#abas button.ativa { background: #fff; font-weight: bold; }
+
+#conteudo-aba { flex: 1; overflow: auto; padding: 14px 16px; background: #fff; }
+
+/* Componentes comuns das abas */
+.campo { display: flex; gap: 8px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
+.campo label { min-width: 70px; }
+input, select, textarea { font: inherit; padding: 4px 6px; border: 1px solid #cbd5e0; border-radius: 4px; }
+input[type="number"] { width: 80px; }
+
+button.acao {
+  background: #2b6cb0; color: #fff; border: none; padding: 7px 14px;
+  border-radius: 4px; cursor: pointer; font: inherit;
+}
+button.acao:hover { background: #2c5282; }
+button.acao:disabled { background: #a0aec0; cursor: default; }
+button.secundario {
+  background: #fff; color: #2b6cb0; border: 1px solid #2b6cb0; padding: 6px 12px;
+  border-radius: 4px; cursor: pointer; font: inherit;
+}
+button.mini { padding: 2px 8px; font-size: .8rem; cursor: pointer; }
+
+table.tabela { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: .9rem; }
+table.tabela th, table.tabela td { border: 1px solid #e2e8f0; padding: 4px 6px; text-align: center; }
+table.tabela th { background: #edf2f7; }
+table.tabela td.alterado { background: #fefcbf; font-weight: bold; }
+table.tabela input { width: 100%; }
+
+.resultado { margin-top: 12px; padding: 10px; background: #f7fafc; border-radius: 6px; border: 1px solid #e2e8f0; }
+.ok { color: #276749; font-weight: bold; }
+.erro { color: #c53030; font-weight: bold; }
+.alerta { background: #fff5f5; border: 1px solid #feb2b2; color: #c53030; padding: 8px; border-radius: 6px; font-weight: bold; }
+.dica { color: #718096; font-size: .85rem; }
+
+svg.grafico { width: 100%; background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; }

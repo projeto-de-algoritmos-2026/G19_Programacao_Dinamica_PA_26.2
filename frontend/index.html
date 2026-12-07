@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NetPlanner — Programação Dinâmica</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>NetPlanner</h1>
+    <span class="subtitulo">Dashboard de rede com Programação Dinâmica</span>
+  </header>
+
+  <main>
+    <section id="grafo-area">
+      <div id="grafo"></div>
+      <div id="legenda">Arestas dirigidas: <b>custo</b> do enlace (id)</div>
+    </section>
+
+    <section id="painel">
+      <nav id="abas"></nav>
+      <div id="conteudo-aba"><p class="dica">Carregando…</p></div>
+    </section>
+  </main>
+
+  <!-- Núcleo: grafo + registro de abas (precisa vir antes das abas). -->
+  <script src="app.js"></script>
+
+  <!-- Lista fixa das seis abas. Se um arquivo ainda não existir, o carregamento
+       falha em silêncio e a aba simplesmente não aparece. -->
+  <script src="tabs/rotas.js"></script>
+  <script src="tabs/manutencao.js"></script>
+  <script src="tabs/tendencia.js"></script>
+  <script src="tabs/upgrade.js"></script>
+  <script src="tabs/cabos.js"></script>
+  <script src="tabs/configs.js"></script>
+</body>
+</html>
