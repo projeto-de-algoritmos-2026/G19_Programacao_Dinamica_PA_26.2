@@ -1,1 +1,1 @@
-"""Pacote do backend do NetPlanner."""
+"""Pacote backend do NetPlanner."""

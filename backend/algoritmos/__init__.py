@@ -1,1 +1,1 @@
-"""Algoritmos puros (sem FastAPI). Cada dev mantém apenas os seus módulos."""
+"""Algoritmos de programação dinâmica do NetPlanner."""
