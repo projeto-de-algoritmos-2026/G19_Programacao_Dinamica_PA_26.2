@@ -15,7 +15,6 @@ monitoramento de enlaces, upgrades, cabeamento e comparação de configurações
 
 ## Vídeo de apresentação
 
-[![Assistir ao vídeo de apresentação](https://img.youtube.com/vi/eb3d2ghN6Es/hqdefault.jpg)](https://www.youtube.com/watch?v=eb3d2ghN6Es)
 
 ---
 
